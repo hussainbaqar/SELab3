@@ -1,67 +1,67 @@
 package com.example.selab2;
 
 import android.os.Bundle;
-import android.widget.ArrayAdapter;
 import android.widget.ListView;
 
-import androidx.activity.EdgeToEdge;
 import androidx.appcompat.app.AppCompatActivity;
-import androidx.core.graphics.Insets;
-import androidx.core.view.ViewCompat;
-import androidx.core.view.WindowInsetsCompat;
+
+import com.example.selab2.AddCityFragment;
+import com.example.selab2.City;
+import com.example.selab2.EditCityFragment;
+import com.example.selab2.cityArrayAdapter;
+import com.google.android.material.floatingactionbutton.FloatingActionButton;
 
 import java.util.ArrayList;
-import java.util.Arrays;
-import android.widget.EditText;
-import android.widget.Button;
 
-public class MainActivity extends AppCompatActivity {
-    ListView cityList ;
-    ArrayAdapter<String> cityAdapter;
-    ArrayList<String> dataList;
-    EditText cityInput;
-    Button addButton;
-    Button deleteButton;
-    int selectedIndex = -1;
+public class MainActivity extends AppCompatActivity
+        implements AddCityFragment.AddCityDialogListener,
+        EditCityFragment.EditCityDialogListener {
 
+    private ArrayList<City> dataList;
+    private ListView cityList;
+    private cityArrayAdapter cityAdapter;
+
+    @Override
+    public void addCity(City city) {
+        cityAdapter.add(city);
+        cityAdapter.notifyDataSetChanged();
+    }
+
+
+    @Override
+    public void editCity(int position, String newCityName, String newProvinceName) { //to make sure editing is allowed
+        City cityToEdit = dataList.get(position);
+        cityToEdit.setName(newCityName);
+        cityToEdit.setProvince(newProvinceName);
+        cityAdapter.notifyDataSetChanged();
+    }
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_main);
+
         cityList = findViewById(R.id.city_list);
-        addButton = findViewById(R.id.AddButton);
-        deleteButton = findViewById(R.id.DeleteButton);
-        String []cities = {"Edmonton", "Vancouver", "Moscow", "Sydney" , "Berlin", "Vienna", "Tokyo","Beijing", "Osaka" , "Karachi"};
+
+        String[] cities = {"Edmonton", "Vancouver", "Toronto"};
+        String[] provinces = {"AB", "BC", "ON"};
+
         dataList = new ArrayList<>();
-        dataList.addAll(Arrays.asList(cities));
+        for (int i = 0; i < cities.length; i++) {
+            dataList.add(new City(cities[i], provinces[i]));
+        }
 
-        cityAdapter = new ArrayAdapter<>(this,R.layout.content,dataList );
+        cityAdapter = new cityArrayAdapter(this, dataList);
         cityList.setAdapter(cityAdapter);
-        cityInput = findViewById(R.id.city_input);
+
+        FloatingActionButton fab = findViewById(R.id.button_add_city);
+        fab.setOnClickListener(v ->
+                new AddCityFragment().show(getSupportFragmentManager(), "Add City")
+        );
         cityList.setOnItemClickListener((parent, view, position, id) -> {
-            selectedIndex = position;
+            City clickedCity = dataList.get(position);
+            EditCityFragment.newInstance(position, clickedCity)
+                    .show(getSupportFragmentManager(), "Edit City");
         });
-        addButton.setOnClickListener(v -> {
-            String cityName = cityInput.getText().toString().trim();
-
-            if (!cityName.isEmpty()) {
-                dataList.add(cityName);
-                cityAdapter.notifyDataSetChanged();
-                cityInput.setText("");
-            }
-        });
-        deleteButton.setOnClickListener(v -> {
-            if (selectedIndex != -1) {
-                dataList.remove(selectedIndex);
-                cityAdapter.notifyDataSetChanged();
-                selectedIndex = -1;
-            }
-        });
-        cityAdapter.notifyDataSetChanged();
-
-
-
-
     }
 }
